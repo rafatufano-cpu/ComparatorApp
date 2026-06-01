@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Primary_Analysis__c</fullName>
+    <label>Primary Analysis</label>
+    <referenceTo>Flow_Analysis__c</referenceTo>
+    <relationshipLabel>Flow Merge Suggestions</relationshipLabel>
+    <relationshipName>Flow_Merge_Suggestions</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <type>MasterDetail</type>
+</CustomField>
