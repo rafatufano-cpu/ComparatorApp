@@ -6,10 +6,26 @@
     <valueSet>
         <valueSetDefinition>
             <sorted>false</sorted>
-            <value><fullName>Screen Flow</fullName><default>false</default></value>
-            <value><fullName>Record-Triggered</fullName><default>false</default></value>
-            <value><fullName>Scheduled</fullName><default>false</default></value>
-            <value><fullName>Autolaunched</fullName><default>false</default></value>
+            <value>
+                <fullName>Screen Flow</fullName>
+                <default>false</default>
+                <label>Screen Flow</label>
+            </value>
+            <value>
+                <fullName>Record-Triggered</fullName>
+                <default>false</default>
+                <label>Record-Triggered</label>
+            </value>
+            <value>
+                <fullName>Scheduled</fullName>
+                <default>false</default>
+                <label>Scheduled</label>
+            </value>
+            <value>
+                <fullName>Autolaunched</fullName>
+                <default>false</default>
+                <label>Autolaunched</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
