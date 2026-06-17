@@ -5,13 +5,4 @@
     <targets>
         <target>lightning__RecordPage</target>
     </targets>
-    <targetConfigs>
-        <targetConfig targets="lightning__RecordPage">
-            <property 
-                name="flowApiName" 
-                type="String" 
-                label="Flow API Name"
-                description="The API name of the Flow to analyze"/>
-        </targetConfig>
-    </targetConfigs>
 </LightningComponentBundle>

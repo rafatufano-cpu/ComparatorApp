@@ -1,53 +1,59 @@
-import { LightningElement, api, track } from 'lwc';
-import { CurrentPageReference } from 'lightning/navigation';
-import { wire } from 'lwc';
+import { LightningElement, api, track, wire } from 'lwc';
+import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import startAnalysis from '@salesforce/apex/FlowAnalysisController.startAnalysis';
 import getAnalysisStatus from '@salesforce/apex/FlowAnalysisController.getAnalysisStatus';
 import getFlowFindings from '@salesforce/apex/FlowAnalysisController.getFlowFindings';
 
+const FLOW_API_NAME_FIELD = 'FlowDefinitionView.ApiName';
+
 export default class FlowAnalyzer extends LightningElement {
-    @api flowApiName; // passed in from the Flow record page
-    
+    @api recordId;
+
     @track step = 1;
     @track loading = false;
     @track errorMsg = null;
     @track analysis = null;
     @track findings = [];
     @track loadingText = 'Retrieving Flow metadata...';
-    
+    @track flowApiName = null;
+
     analysisId = null;
     pollingInterval = null;
 
-    // Step class helpers for the step indicator
-    get step1Class() {
-        return this.step >= 1 ? 'step-active' : 'step-inactive';
-    }
-    get step2Class() {
-        return this.step >= 2 ? 'step-active' : 'step-inactive';
-    }
-    get step3Class() {
-        return this.step >= 3 ? 'step-active' : 'step-inactive';
+    @wire(getRecord, { recordId: '$recordId', fields: [FLOW_API_NAME_FIELD] })
+    wiredFlow({ error, data }) {
+        if (data) {
+            this.flowApiName = getFieldValue(data, FLOW_API_NAME_FIELD);
+        } else if (error) {
+            this.errorMsg = 'Could not load Flow details. ' +
+                ((error.body && error.body.message) ? error.body.message : '');
+        }
     }
 
-    // Step visibility
+    get step1Class() { return this.step >= 1 ? 'step-active' : 'step-inactive'; }
+    get step2Class() { return this.step >= 2 ? 'step-active' : 'step-inactive'; }
+    get step3Class() { return this.step >= 3 ? 'step-active' : 'step-inactive'; }
+
     get isStep1() { return this.step === 1; }
     get isStep2() { return this.step === 2; }
     get isStep3() { return this.step === 3; }
 
-    // Health score color
     get healthScoreClass() {
-        const score = this.analysis?.Overall_Health_Score__c || 0;
+        const score = (this.analysis && this.analysis.Overall_Health_Score__c) 
+            ? this.analysis.Overall_Health_Score__c : 0;
         if (score >= 75) return 'slds-text-heading_large slds-text-color_success';
         if (score >= 50) return 'slds-text-heading_large';
         return 'slds-text-heading_large slds-text-color_error';
     }
 
-    // Findings helpers
     get hasFindings() { return this.findings && this.findings.length > 0; }
     get findingCount() { return this.findings ? this.findings.length : 0; }
 
-    // Analyze button clicked
     handleAnalyze() {
+        if (!this.flowApiName) {
+            this.errorMsg = 'Flow API name could not be determined for this record.';
+            return;
+        }
         this.loading = true;
         this.errorMsg = null;
         this.step = 2;
@@ -60,13 +66,13 @@ export default class FlowAnalyzer extends LightningElement {
                 this.startPolling();
             })
             .catch(error => {
-                this.errorMsg = error.body?.message || 'Failed to start analysis';
+                this.errorMsg = (error.body && error.body.message) 
+                    ? error.body.message : 'Failed to start analysis';
                 this.loading = false;
                 this.step = 1;
             });
     }
 
-    // Poll every 4 seconds until Complete or Failed
     startPolling() {
         this.pollingInterval = setInterval(() => {
             getAnalysisStatus({ recordId: this.analysisId })
@@ -86,7 +92,8 @@ export default class FlowAnalyzer extends LightningElement {
                 })
                 .catch(error => {
                     this.stopPolling();
-                    this.errorMsg = error.body?.message || 'Error checking status';
+                    this.errorMsg = (error.body && error.body.message) 
+                        ? error.body.message : 'Error checking status';
                     this.loading = false;
                     this.step = 1;
                 });
@@ -100,7 +107,6 @@ export default class FlowAnalyzer extends LightningElement {
         }
     }
 
-    // Load findings for this analysis
     loadFindings() {
         getFlowFindings({ analysisId: this.analysisId })
             .then(result => {
@@ -109,13 +115,13 @@ export default class FlowAnalyzer extends LightningElement {
                 this.step = 3;
             })
             .catch(error => {
-                this.errorMsg = error.body?.message || 'Error loading findings';
+                this.errorMsg = (error.body && error.body.message) 
+                    ? error.body.message : 'Error loading findings';
                 this.loading = false;
                 this.step = 3;
             });
     }
 
-    // Reset back to step 1
     handleReset() {
         this.step = 1;
         this.loading = false;
@@ -126,7 +132,6 @@ export default class FlowAnalyzer extends LightningElement {
         this.stopPolling();
     }
 
-    // Clean up polling when component is removed
     disconnectedCallback() {
         this.stopPolling();
     }
