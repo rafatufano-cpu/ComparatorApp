@@ -43,4 +43,24 @@ public with sharing class FlowAnalysisController {
             throw new AuraHandledException(e.getMessage());
         }
     }
-}
+// Returns Flow Finding records for a given analysis
+    @AuraEnabled
+    public static List<Flow_Finding__c> getFlowFindings(Id analysisId) {
+        try {
+            return [
+                SELECT Id,
+                       Finding_Type__c,
+                       Severity__c,
+                       Element_Name__c,
+                       Description__c,
+                       Suggested_Fix__c,
+                       AI_Confidence__c,
+                       Is_Resolved__c
+                FROM Flow_Finding__c
+                WHERE Analysis__c = :analysisId
+                ORDER BY Severity__c ASC
+            ];
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }}
