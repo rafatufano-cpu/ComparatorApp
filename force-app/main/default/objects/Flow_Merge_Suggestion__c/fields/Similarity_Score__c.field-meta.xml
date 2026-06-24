@@ -3,6 +3,8 @@
     <fullName>Similarity_Score__c</fullName>
     <label>Similarity Score</label>
     <precision>5</precision>
+    <required>false</required>
     <scale>2</scale>
+    <trackTrending>false</trackTrending>
     <type>Percent</type>
 </CustomField>

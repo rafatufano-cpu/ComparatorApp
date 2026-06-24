@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Analyzed_By__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
     <label>Analyzed By</label>
     <referenceTo>User</referenceTo>
     <relationshipLabel>Flow Analyses</relationshipLabel>
     <relationshipName>Flow_Analyses</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
     <type>Lookup</type>
 </CustomField>
